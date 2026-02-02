@@ -1,239 +1,181 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:v4career/features/user/home/home_screen.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../config/app_colors.dart';
+import '../home/home_screen.dart';
 
+class RegistrationSuccessScreen extends StatelessWidget {
+  final String serviceName;
+  final String registrationId;
 
-class _ProgressItem {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  _ProgressItem({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-}
-
-class _ProgressTile extends StatelessWidget {
-  final _ProgressItem item;
-  final bool active;
-
-  const _ProgressTile({
-    required this.item,
-    required this.active,
+  const RegistrationSuccessScreen({
+    super.key,
+    required this.serviceName,
+    required this.registrationId,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor:
-            active ? Colors.green : Colors.grey.shade300,
-        child: Icon(
-          item.icon,
-          color: active ? Colors.white : Colors.grey,
-        ),
-      ),
-      title: Text(
-        item.title,
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          color: active ? Colors.black : Colors.grey,
-        ),
-      ),
-      subtitle: Text(
-        item.subtitle,
-        style: TextStyle(
-          color: active ? Colors.black54 : Colors.grey,
-        ),
-      ),
-    );
-  }
-}
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 30),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Success Animation / Icon
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF10B981),
+                  size: 60,
+                ),
+              ),
 
-class RegistrationSuccessScreen extends StatefulWidget {
-  const RegistrationSuccessScreen({super.key});
+              const SizedBox(height: 32),
 
-  @override
-  State<RegistrationSuccessScreen> createState() =>
-      _RegistrationSuccessScreenState();
-}
+              // Success Title
+              Text(
+                'Registration Successful!',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E293B),
+                ),
+              ),
 
-class _RegistrationSuccessScreenState
-    extends State<RegistrationSuccessScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+              const SizedBox(height: 16),
 
-  int _currentStep = 0;
-
-  final List<_ProgressItem> _steps = [
-    _ProgressItem(
-      title: "Profile created",
-      subtitle: "Your basic details have been saved securely.",
-      icon: Icons.check_circle,
-    ),
-    _ProgressItem(
-      title: "Verify & complete",
-      subtitle: "Add education, skills, and career interests next.",
-      icon: Icons.verified_user,
-    ),
-    _ProgressItem(
-      title: "Start your journey",
-      subtitle: "Access resume builder, mock interviews, and programs.",
-      icon: Icons.rocket_launch,
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-
-    /// Success ring animation
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-
-    _scaleAnimation =
-        CurvedAnimation(parent: _controller, curve: Curves.elasticOut);
-
-    _controller.forward();
-
-    /// Auto progress tracker
-    _autoProgress();
-
-    /// Notify admin
-    _notifyAdmin();
-  }
-
-  void _autoProgress() {
-    Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_currentStep < _steps.length) {
-        setState(() => _currentStep++);
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
-  /// 🔔 Admin Notification (API / Firebase placeholder)
-  void _notifyAdmin() {
-    // Example:
-    // FirebaseFirestore.instance.collection('registrations').add({...});
-    debugPrint("Admin notified: New student registered");
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// 🚫 Disable back navigation
-  @override
-  Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => false,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                const SizedBox(height: 30),
-
-                /// Animated Success Ring
-                ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: Container(
-                    height: 120,
-                    width: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.green.withOpacity(0.15),
+              // Confirmation Message
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: GoogleFonts.inter(
+                    fontSize: 15,
+                    color: const Color(0xFF64748B),
+                    height: 1.6,
+                  ),
+                  children: [
+                    const TextSpan(text: 'Your registration for '),
+                    TextSpan(
+                      text: serviceName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
                     ),
-                    child: const Center(
-                      child: CircleAvatar(
-                        radius: 35,
-                        backgroundColor: Colors.green,
-                        child: Icon(
-                          Icons.check,
-                          size: 40,
-                          color: Colors.white,
+                    const TextSpan(
+                      text: ' has been received. Our expert team will review your details and contact you shortly to confirm your slot.',
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 48),
+
+              // Ticket ID Placeholder (Premium touch)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'REGISTRATION ID',
+                          style: GoogleFonts.inter(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF94A3B8),
+                            letterSpacing: 1,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '#$registrationId',
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1E293B),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Icon(
+                      Icons.qr_code_2_rounded,
+                      color: Color(0xFF1E293B),
+                      size: 32,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              // Primary Action Button
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: () {
+                    // Navigate back to the home/services screen
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => const HomeScreen()),
+                      (route) => false,
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    shadowColor: AppColors.primary.withOpacity(0.3),
+                  ),
+                  child: Text(
+                    'Back to Home',
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 25),
+              const SizedBox(height: 16),
 
-                const Text(
-                  "Registration successful",
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+              // Secondary Action Button
+              TextButton(
+                onPressed: () {
+                  // Logic to view my registrations (Placeholder)
+                  Navigator.pop(context);
+                },
+                child: Text(
+                  'Go Back',
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF64748B),
                   ),
                 ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  "Welcome to v4career! Your account is now created.\nNext, complete your student profile.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade600),
-                ),
-
-                const SizedBox(height: 30),
-
-                /// Progress Tracker
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: _steps.length,
-                    itemBuilder: (context, index) {
-                      final isActive = index < _currentStep;
-                      return _ProgressTile(
-                        item: _steps[index],
-                        active: isActive,
-                      );
-                    },
-                  ),
-                ),
-
-                /// CTA Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () {
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-      builder: (_) => const HomeScreen(),
-    ),
-  );
-},
-
-                    child: const Text(
-                      "Back to Dashboard",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "906443086467",
+    "project_id": "v4career",
+    "storage_bucket": "v4career.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:906443086467:android:1d30691a92ce6ecb26d9b6",
+        "android_client_info": {
+          "package_name": "com.example.v4career"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqbL_lI835qTU_cmYiGLSpP6CLPcrxubY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

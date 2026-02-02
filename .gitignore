@@ -43,3 +43,30 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Firebase Admin key (NEVER push this)
+serviceAccountKey.json
+backend/serviceAccountKey.json
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.*
+
+# Firebase
+serviceAccountKey.json
+backend/serviceAccountKey.json

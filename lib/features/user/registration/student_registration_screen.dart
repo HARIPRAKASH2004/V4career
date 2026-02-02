@@ -134,12 +134,15 @@ class _StudentRegistrationScreenState
                 height: 52,
                 child: ElevatedButton(
                   onPressed: () {
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-      builder: (_) => const RegistrationSuccessScreen(),
-    ),
-  );
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RegistrationSuccessScreen(
+                      serviceName: 'Student Registration',
+                      registrationId: 'STU-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+                    ),
+                  ),
+                );
 },
 
                   style: ElevatedButton.styleFrom(
