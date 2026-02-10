@@ -270,16 +270,22 @@ class StudentDetailScreen extends StatelessWidget {
     // Send Notification to User
     context.read<AnnouncementProvider>().addAnnouncement(
       Announcement(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        title: status == 'Active' ? 'Profile Verified!' : 'Profile Update',
-        content: status == 'Active' 
-          ? 'Congratulations ${student.name}! Your profile has been verified by the admin.'
-          : 'Your profile status has been updated to: $status.',
-        author: 'System',
-        time: 'Just now',
-        icon: status == 'Active' ? Icons.verified_user_rounded : Icons.info_outline_rounded,
-        iconBgColor: status == 'Active' ? const Color(0xFF10B981) : Colors.blue,
-      ),
+  id: DateTime.now().millisecondsSinceEpoch.toString(),
+  title: status == 'Active' ? 'Profile Verified!' : 'Profile Update',
+  content: status == 'Active'
+      ? 'Congratulations ${student.name}! Your profile has been verified by the admin.'
+      : 'Your profile status has been updated to: $status.',
+  author: 'System',
+  timeText: 'Just now',
+  createdAt: DateTime.now(),
+  iconBgColor: status == 'Active'
+      ? const Color(0xFF10B981)
+      : Colors.blue,
+  iconCodePoint: status == 'Active'
+      ? Icons.verified_user_rounded.codePoint
+      : Icons.info_outline_rounded.codePoint,
+),
+
     );
 
     ScaffoldMessenger.of(context).showSnackBar(

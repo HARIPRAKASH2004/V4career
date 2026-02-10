@@ -35,10 +35,17 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchDashboardStats() async {
     try {
-      final studentSnapshot = await _firestore.collection('students').get();
-      _totalStudents = studentSnapshot.size;
+      // Perfect Sync: Count from 'users' collection with role 'user'
+      final userSnapshot = await _firestore.collection('users')
+          .where('role', isEqualTo: 'user')
+          .get();
+      _totalStudents = userSnapshot.size;
 
-      final pendingSnapshot = await _firestore.collection('students').where('status', isEqualTo: 'Pending').get();
+      // Pending verifications based on status flag in 'users'
+      final pendingSnapshot = await _firestore.collection('users')
+          .where('role', isEqualTo: 'user')
+          .where('status', isEqualTo: 'pending')
+          .get();
       _pendingVerifications = pendingSnapshot.size;
 
       final regSnapshot = await _firestore.collection('sessions').get();

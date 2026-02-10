@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:v4career/features/admin/reports/analytics_screen.dart';
 import 'package:v4career/state/user_provider.dart';
 import 'package:v4career/state/service_provider.dart';
 import '../resume/screens/resume_builder_screen.dart';
@@ -267,7 +268,7 @@ class MyServicesScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const AnalyticsScreen(),
+                      builder: (context) => AnalyticsScreen(),
                     ),
                   );
                 },

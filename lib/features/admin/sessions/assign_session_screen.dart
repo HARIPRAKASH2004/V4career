@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:v4career/state/session_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -20,7 +21,10 @@ class _AssignSessionScreenState extends State<AssignSessionScreen> {
   final TextEditingController _notesController = TextEditingController();
   final TextEditingController _interviewerController = TextEditingController();
   final TextEditingController _linkController = TextEditingController();
-  String selectedStudent = 'Priya Sharma';
+  
+  String? selectedStudentId;
+  String selectedStudentName = 'Select a student';
+  String selectedStudentImage = 'https://i.pravatar.cc/150';
 
   @override
   void dispose() {
@@ -212,37 +216,59 @@ class _AssignSessionScreenState extends State<AssignSessionScreen> {
   }
 
   Widget _buildStudentDropdown() {
-    return PopupMenuButton<String>(
-      onSelected: (value) => setState(() => selectedStudent = value),
-      itemBuilder: (context) => [
-        'Priya Sharma',
-        'Rahul Verma',
-        'Sneha Gupta',
-        'Amit Kumar',
-      ].map((s) => PopupMenuItem(value: s, child: Text(s))).toList(),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$selectedStudent'),
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('users').where('role', isEqualTo: 'user').snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const LinearProgressIndicator();
+        }
+        
+        final users = snapshot.data!.docs;
+        
+        return PopupMenuButton<Map<String, String>>(
+          onSelected: (user) {
+            setState(() {
+              selectedStudentId = user['id'];
+              selectedStudentName = user['name'] ?? 'Unknown';
+              selectedStudentImage = user['image'] ?? 'https://i.pravatar.cc/150';
+            });
+          },
+          itemBuilder: (context) => users.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return PopupMenuItem(
+              value: {
+                'id': doc.id,
+                'name': data['name'] ?? 'No Name',
+                'image': data['imageUrl'] ?? 'https://i.pravatar.cc/150',
+              },
+              child: Text(data['name'] ?? 'No Name'),
+            );
+          }).toList(),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
-            const SizedBox(width: 12),
-            Text(
-              selectedStudent,
-              style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF1E293B)),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundImage: NetworkImage(selectedStudentImage),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  selectedStudentName,
+                  style: GoogleFonts.inter(fontSize: 14, color: const Color(0xFF1E293B)),
+                ),
+                const Spacer(),
+                const Icon(Icons.expand_more_rounded, color: Colors.grey),
+              ],
             ),
-            const Spacer(),
-            const Icon(Icons.expand_more_rounded, color: Colors.grey),
-          ],
-        ),
-      ),
+          ),
+        );
+      }
     );
   }
 
@@ -361,6 +387,32 @@ class _AssignSessionScreenState extends State<AssignSessionScreen> {
   }
 
   void _handleScheduleSession() {
+    if (selectedStudentId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a student first')),
+      );
+      return;
+    }
+
+    // Save to provider
+    context.read<SessionProvider>().addSession(Session(
+      id: 'SES-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+      studentId: selectedStudentId!,
+      studentName: selectedStudentName,
+      role: selectedSessionType,
+      interviewer: _interviewerController.text.isEmpty ? 'TBD' : _interviewerController.text,
+      round: selectedSessionType,
+      platform: 'Virtual',
+      duration: selectedDuration,
+      time: selectedTime.format(context),
+      date: selectedDate,
+      statusColor: const Color(0xFF2563EB),
+      status: 'Scheduled',
+      imageUrl: selectedStudentImage,
+      notes: _notesController.text,
+      meetingLink: _linkController.text,
+    ));
+
     // Show confirmation dialog
     showDialog(
       context: context,
@@ -384,7 +436,7 @@ class _AssignSessionScreenState extends State<AssignSessionScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'The interview slot has been successfully assigned to $selectedStudent.',
+                'The interview slot has been successfully assigned to $selectedStudentName.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(color: Colors.grey.shade600, fontSize: 14),
               ),
@@ -393,24 +445,6 @@ class _AssignSessionScreenState extends State<AssignSessionScreen> {
         ),
       ),
     );
-
-    // Save to provider
-    context.read<SessionProvider>().addSession(Session(
-      id: 'SES-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      studentName: selectedStudent,
-      role: 'Assigning...',
-      interviewer: _interviewerController.text.isEmpty ? 'TBD' : _interviewerController.text,
-      round: selectedSessionType,
-      platform: 'Pending',
-      duration: selectedDuration,
-      time: selectedTime.format(context),
-      date: selectedDate,
-      statusColor: const Color(0xFF2563EB),
-      status: 'Scheduled',
-      imageUrl: 'https://i.pravatar.cc/150?u=$selectedStudent',
-      notes: _notesController.text,
-      meetingLink: _linkController.text,
-    ));
 
     // Navigate after 1.5 seconds
     Timer(const Duration(milliseconds: 1500), () {

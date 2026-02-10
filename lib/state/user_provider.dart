@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
 
 class UserProvider extends ChangeNotifier {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -8,12 +9,15 @@ class UserProvider extends ChangeNotifier {
 
   String _name = 'User';
   String _email = '';
+  String _role = 'user';
   String _imageUrl = '';
   List<String> _enrolledServices = [];
   bool _isLoading = false;
+  StreamSubscription? _userSubscription;
 
   String get name => _name;
   String get email => _email;
+  String get role => _role;
   String get imageUrl => _imageUrl;
   List<String> get enrolledServices => _enrolledServices;
   bool get isLoading => _isLoading;
@@ -24,33 +28,35 @@ class UserProvider extends ChangeNotifier {
 
   void _init() {
     _auth.authStateChanges().listen((user) {
+      _userSubscription?.cancel();
       if (user != null) {
-        _loadUserData(user.uid);
+        _listenToUserData(user.uid);
       } else {
         _reset();
       }
     });
   }
 
-  Future<void> _loadUserData(String uid) async {
+  void _listenToUserData(String uid) {
     _isLoading = true;
     notifyListeners();
 
-    try {
-      DocumentSnapshot doc = await _firestore.collection('users').doc(uid).get();
+    _userSubscription = _firestore.collection('users').doc(uid).snapshots().listen((doc) {
       if (doc.exists) {
         final data = doc.data() as Map<String, dynamic>;
         _name = data['name'] ?? 'User';
         _email = data['email'] ?? '';
+        _role = data['role'] ?? 'user';
         _imageUrl = data['imageUrl'] ?? '';
         _enrolledServices = List<String>.from(data['enrolledServices'] ?? []);
       }
-    } catch (e) {
-      print("Error loading user data: $e");
-    } finally {
       _isLoading = false;
       notifyListeners();
-    }
+    }, onError: (e) {
+      print("Error listening to user data: $e");
+      _isLoading = false;
+      notifyListeners();
+    });
   }
 
   void _reset() {
@@ -58,6 +64,8 @@ class UserProvider extends ChangeNotifier {
     _email = '';
     _imageUrl = '';
     _enrolledServices = [];
+    _isLoading = false;
+    _userSubscription?.cancel();
     notifyListeners();
   }
 

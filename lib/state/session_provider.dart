@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Session {
   final String id;
+  final String studentId;
   final String studentName;
   final String role;
   final String interviewer;
@@ -19,6 +20,7 @@ class Session {
 
   Session({
     required this.id,
+    required this.studentId,
     required this.studentName,
     required this.role,
     required this.interviewer,
@@ -37,6 +39,7 @@ class Session {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
+      'studentId': studentId,
       'studentName': studentName,
       'role': role,
       'interviewer': interviewer,
@@ -55,6 +58,7 @@ class Session {
   factory Session.fromMap(Map<String, dynamic> map, String docId) {
     return Session(
       id: docId,
+      studentId: map['studentId'] ?? '',
       studentName: map['studentName'] ?? '',
       role: map['role'] ?? '',
       interviewer: map['interviewer'] ?? '',
@@ -94,6 +98,7 @@ class Session {
   }) {
     return Session(
       id: id,
+      studentId: studentId,
       studentName: studentName,
       role: role,
       interviewer: interviewer,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:v4career/state/user_provider.dart';
 import 'package:v4career/state/service_provider.dart';
 import 'package:v4career/state/announcement_provider.dart';
@@ -68,7 +69,10 @@ class _HomeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
     final sessionProvider = context.watch<SessionProvider>();
-    final upcomingSessions = sessionProvider.sessions;
+    final currentUser = FirebaseAuth.instance.currentUser;
+    
+    // Perfect Sync: Filter sessions to only show those belonging to this user
+    final upcomingSessions = sessionProvider.sessions.where((s) => s.studentId == currentUser?.uid).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),
@@ -330,7 +334,7 @@ class _HomeTab extends StatelessWidget {
     );
   }
 
-  Widget _buildSessionCard(var session) {
+  Widget _buildSessionCard(Session session) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -352,9 +356,15 @@ class _HomeTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(session.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1E293B))),
+                Text(
+                  "${session.role} - ${session.round}", 
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF1E293B))
+                ),
                 const SizedBox(height: 4),
-                Text('${session.date} • ${session.time}', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                Text(
+                  '${session.date.day}/${session.date.month}/${session.date.year} • ${session.time}', 
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600])
+                ),
               ],
             ),
           ),

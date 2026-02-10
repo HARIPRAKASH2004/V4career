@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../services/auth_service.dart';
 import 'verification_success_screen.dart';
 
@@ -63,22 +64,35 @@ class _SignupScreenState extends State<SignupScreen> {
 
     setState(() => _isLoading = true);
 
-    final user = await _authService.register(
-      name,
-      email,
-      password,
-    );
-
-    setState(() => _isLoading = false);
-
-    if (user != null) {
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const VerificationSuccessScreen()),
+    try {
+      final user = await _authService.register(
+        name: name,
+        email: email,
+        password: password,
+        phone: phone,
       );
-    } else {
-      _showError('Registration failed. This email may already be in use.');
+
+      if (user != null) {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const VerificationSuccessScreen()),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      String message = 'Registration failed. Please try again.';
+      if (e.code == 'email-already-in-use') {
+        message = 'This email is already registered. Please log in.';
+      } else if (e.code == 'invalid-email') {
+        message = 'The email address is not valid.';
+      } else if (e.code == 'weak-password') {
+        message = 'The password is too weak.';
+      }
+      _showError(message);
+    } catch (e) {
+      _showError('An unexpected error occurred: ${e.toString()}');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

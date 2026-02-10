@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:v4career/state/admin_provider.dart';
 import 'signup_screen.dart';
 import 'otp_verification_screen.dart';
@@ -9,6 +10,8 @@ import '../../../services/auth_service.dart';
 import '../../../models/user_model.dart';
 import '../home/home_screen.dart';
 import '../../admin/dashboard/dashboard_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'complete_profile_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -62,19 +65,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (user != null) {
       if (!mounted) return;
       
-      if (user.role == UserRole.admin) {
-        await context.read<AdminProvider>().loadAdminData(user.id);
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
-        );
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-        );
-      }
+      if (!mounted) return;
+      
+      // Clear stack so AuthWrapper handles the navigation
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       _showError('Invalid email or password');
     }
@@ -133,6 +127,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 20),
+
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                        style: IconButton.styleFrom(
+                          backgroundColor: const Color(0xFFF5F5F7),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
 
                   /// LOGO
                   Image.asset('assets/images/logo.png', height: 60),
@@ -322,7 +330,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Expanded(
             child: GestureDetector(
               onTap: () {
-                Navigator.pushReplacement(
+                Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const SignupScreen()),
                 );
@@ -460,12 +468,41 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+
+
+  Future<void> _handleGoogleLogin() async {
+    setState(() => _isLoading = true);
+    
+    try {
+      final user = await _authService.signInWithGoogle();
+      
+      setState(() => _isLoading = false);
+
+      if (user != null) {
+        if (!mounted) return;
+        // Navigation will be handled by AuthWrapper or this popUntil
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      String errorMessage = 'Google Login failed';
+      if (e.toString().contains('network_error')) {
+        errorMessage = 'Network error. Please check your connection.';
+      } else if (e.toString().contains('ApiException: 10')) {
+        errorMessage = 'Firebase Configuration Error (SHA-1). Please contact support.';
+      } else if (e.toString().contains('ApiException: 12500')) {
+        errorMessage = 'Sign-in failed. Please ensure Google Play Services are updated.';
+      }
+      _showError('$errorMessage: $e');
+    }
+  }
+
   Widget _socialButton({required String icon, required String label, required VoidCallback onTap}) {
     return SizedBox(
       width: double.infinity,
       height: 60,
       child: OutlinedButton(
-        onPressed: onTap,
+        onPressed: _handleGoogleLogin, // Connected here for now, assuming only Google button exists
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           side: const BorderSide(color: Color(0xFFE0E0E0), width: 1.5),
@@ -488,6 +525,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
 
   Widget _buildHelpCard() {
     return Container(

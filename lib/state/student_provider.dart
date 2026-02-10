@@ -92,22 +92,71 @@ class StudentProvider extends ChangeNotifier {
   }
 
   void _initRealTimeUpdates() {
-    _firestore.collection('students').snapshots().listen((snapshot) {
-      _students = snapshot.docs.map((doc) => Student.fromMap(doc.data(), doc.id)).toList();
-      notifyListeners();
-    });
+    _firestore.collection('users')
+      .where('role', isEqualTo: 'user')
+      .snapshots()
+      .listen((snapshot) {
+        _students = snapshot.docs.map((doc) {
+          final data = doc.data();
+          // Perfect Sync: Map User fields to Student fields
+          return Student(
+            id: doc.id,
+            name: data['name'] ?? '',
+            email: data['email'] ?? '',
+            course: data['course'] ?? 'Not Enrolled',
+            status: data['status'] ?? 'Active',
+            statusInfo: data['statusInfo'] ?? 'Profile verified',
+            image: data['imageUrl'] ?? 'https://i.pravatar.cc/150',
+            phone: data['phone'] ?? '',
+            dob: data['dob'] ?? '',
+            gender: data['gender'] ?? '',
+            location: data['location'] ?? '',
+            qualification: data['qualification'] ?? '',
+            university: data['university'] ?? '',
+            passingYear: data['passingYear'] ?? '',
+            interests: List<String>.from(data['interests'] ?? []),
+            completionPercentage: data['completionPercentage'] ?? 0,
+          );
+        }).toList();
+        notifyListeners();
+      });
   }
 
   Future<void> fetchStudents() async {
-    // Relying on real-time listener mostly, but manual fetch if needed
-    final snapshot = await _firestore.collection('students').get();
-    _students = snapshot.docs.map((doc) => Student.fromMap(doc.data(), doc.id)).toList();
+    final snapshot = await _firestore.collection('users')
+        .where('role', isEqualTo: 'user')
+        .get();
+    _students = snapshot.docs.map((doc) {
+      final data = doc.data();
+      return Student(
+        id: doc.id,
+        name: data['name'] ?? '',
+        email: data['email'] ?? '',
+        course: data['course'] ?? 'Not Enrolled',
+        status: data['status'] ?? 'Active',
+        statusInfo: data['statusInfo'] ?? 'Profile verified',
+        image: data['imageUrl'] ?? 'https://i.pravatar.cc/150',
+        phone: data['phone'] ?? '',
+        dob: data['dob'] ?? '',
+        gender: data['gender'] ?? '',
+        location: data['location'] ?? '',
+        qualification: data['qualification'] ?? '',
+        university: data['university'] ?? '',
+        passingYear: data['passingYear'] ?? '',
+        interests: List<String>.from(data['interests'] ?? []),
+        completionPercentage: data['completionPercentage'] ?? 0,
+      );
+    }).toList();
     notifyListeners();
   }
 
   Future<void> addStudent(Student student) async {
     try {
-      await _firestore.collection('students').doc(student.id).set(student.toMap());
+      await _firestore.collection('users').doc(student.id).set({
+        ...student.toMap(),
+        'role': 'user',
+        'imageUrl': student.image, // Map back to user field
+      });
     } catch (e) {
       print("Error adding student: $e");
     }
@@ -115,7 +164,7 @@ class StudentProvider extends ChangeNotifier {
 
   Future<void> updateStudentStatus(String id, String newStatus) async {
     try {
-      await _firestore.collection('students').doc(id).update({'status': newStatus});
+      await _firestore.collection('users').doc(id).update({'status': newStatus});
     } catch (e) {
       print("Error updating status: $e");
     }
@@ -123,7 +172,7 @@ class StudentProvider extends ChangeNotifier {
 
   Future<void> removeStudent(String id) async {
     try {
-      await _firestore.collection('students').doc(id).delete();
+      await _firestore.collection('users').doc(id).delete();
     } catch (e) {
       print("Error removing student: $e");
     }

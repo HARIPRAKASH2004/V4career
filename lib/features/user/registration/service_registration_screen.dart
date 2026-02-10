@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../config/app_colors.dart';
 import '../../../../state/session_provider.dart';
 import 'registration_success_screen.dart';
@@ -39,8 +40,10 @@ class _ServiceRegistrationScreenState extends State<ServiceRegistrationScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       final registrationId = 'REG-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
       
+      final currentUser = FirebaseAuth.instance.currentUser;
       final newSession = Session(
         id: registrationId,
+        studentId: currentUser?.uid ?? 'unknown',
         studentName: _nameController.text.trim(),
         role: widget.serviceName, // Using Service Name as Role/Topic
         interviewer: "To be assigned",

@@ -10,6 +10,8 @@ import '../profile/admin_profile_screen.dart';
 import 'activity_logs_screen.dart';
 import '../../../state/admin_provider.dart';
 
+
+
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
 
@@ -18,6 +20,8 @@ class AdminDashboardScreen extends StatefulWidget {
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+
+
   int _currentIndex = 0;
   int _studentFilter = 0;
 
@@ -162,6 +166,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildOverviewTab() {
+    final admin = context.watch<AdminProvider>();
+
     return RefreshIndicator(
       onRefresh: () async {
         await context.read<AdminProvider>().fetchDashboardStats();
